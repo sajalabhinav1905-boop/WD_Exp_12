@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 12 - Full-Stack MERN Cloud Deployment</title>
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+    }
+    .mern-header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    .mern-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+    .badge-mongo { background-color: #10aa50; }
+    .badge-express { background-color: #475569; }
+    .badge-react { background-color: #0ea5e9; }
+    .badge-node { background-color: #22c55e; }
+  </style>
+
+  <!-- React 18, ReactDOM, & Babel via CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="py-4">
+  <div id="root"></div>
+
+  <!-- React Single Page Frontend Application -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const INITIAL_TASKS = [
+      { id: 1, title: "Provision AWS EC2 t2.micro Instance", status: "Completed", priority: "High" },
+      { id: 2, title: "Configure Nginx Reverse Proxy to Port 5000", status: "Completed", priority: "High" },
+      { id: 3, title: "Connect MongoDB Atlas Cloud Database", status: "In Progress", priority: "Medium" },
+      { id: 4, title: "Setup SSL with Let's Encrypt Certbot", status: "Pending", priority: "Normal" }
+    ];
+
+    function App() {
+      const [tasks, setTasks] = useState(() => {
+        const saved = localStorage.getItem("mern_tasks_cloud");
+        return saved ? JSON.parse(saved) : INITIAL_TASKS;
+      });
+      const [title, setTitle] = useState("");
+      const [priority, setPriority] = useState("High");
+
+      useEffect(() => {
+        localStorage.setItem("mern_tasks_cloud", JSON.stringify(tasks));
+      }, [tasks]);
+
+      const addTask = (e) => {
+        e.preventDefault();
+        if (!title.trim()) return;
+        const newTask = {
+          id: Date.now(),
+          title: title.trim(),
+          status: "Pending",
+          priority
+        };
+        setTasks([newTask, ...tasks]);
+        setTitle("");
+      };
+
+      const toggleStatus = (id) => {
+        setTasks(tasks.map(t => t.id === id ? {
+          ...t,
+          status: t.status === "Completed" ? "Pending" : "Completed"
+        } : t));
+      };
+
+      const deleteTask = (id) => {
+        setTasks(tasks.filter(t => t.id !== id));
+      };
+
+      return (
+        <div className="container" style={{ maxWidth: "960px" }}>
+          {/* Header Banner */}
+          <header className="mern-header text-center mb-4 shadow">
+            <span className="badge bg-light text-primary mb-2">Experiment 12</span>
+            <h1 className="h3 mb-2">Full-Stack MERN Cloud Deployment</h1>
+            <p className="small mb-3 opacity-90">Architecting & Deploying MongoDB &bull; Express.js &bull; React.js &bull; Node.js on Cloud Infrastructure</p>
+            <div className="d-flex justify-content-center gap-2">
+              <span className="badge badge-mongo text-white px-3 py-1">MongoDB Atlas</span>
+              <span className="badge badge-express text-white px-3 py-1">Express.js</span>
+              <span className="badge badge-react text-white px-3 py-1">React 18</span>
+              <span className="badge badge-node text-white px-3 py-1">Node.js Engine</span>
+            </div>
+          </header>
+
+          {/* Cloud Architecture Pipeline */}
+          <div className="mern-card p-4 mb-4">
+            <h5 class="h6 fw-bold text-primary mb-3">MERN Cloud Topology (AWS EC2 / Heroku Architecture)</h5>
+            <div className="row g-3 small">
+              <div className="col-md-3">
+                <div class="p-3 border rounded h-100 bg-light">
+                  <strong class="text-dark d-block mb-1">1. Client Layer:</strong>
+                  <span class="text-secondary">Compiled React.js bundle served via static express middleware or CDN S3 bucket.</span>
+                </div>
+              </div>
+              <div className="col-md-3">
+                <div class="p-3 border rounded h-100 bg-light">
+                  <strong class="text-dark d-block mb-1">2. Reverse Proxy:</strong>
+                  <span class="text-secondary">Nginx routing incoming HTTP port 80/443 traffic to Node internal port 5000.</span>
+                </div>
+              </div>
+              <div className="col-md-3">
+                <div class="p-3 border rounded h-100 bg-light">
+                  <strong class="text-dark d-block mb-1">3. App Server:</strong>
+                  <span class="text-secondary">Node.js Express daemon running persistently via PM2 process manager.</span>
+                </div>
+              </div>
+              <div className="col-md-3">
+                <div class="p-3 border rounded h-100 bg-light">
+                  <strong class="text-dark d-block mb-1">4. Managed DB:</strong>
+                  <span class="text-secondary">MongoDB Atlas multi-region replica set connected via encrypted SRV URI string.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Reactive UI Component */}
+          <div className="row g-4 mb-4">
+            <div className="col-lg-5">
+              <div className="mern-card p-4 h-100">
+                <h5 className="h6 fw-bold text-dark mb-3">Add Cloud Deployment Task</h5>
+                <form onSubmit={addTask}>
+                  <div className="mb-3">
+                    <label className="form-label small">Task Specification</label>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="e.g. Set up Route 53 Custom DNS"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small">Deployment Priority</label>
+                    <select
+                      className="form-select form-select-sm"
+                      value={priority}
+                      onChange={(e) => setPriority(e.target.value)}
+                    >
+                      <option value="High">High</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Normal">Normal</option>
+                    </select>
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-sm w-100">Create Task (MERN POST)</button>
+                </form>
+              </div>
+            </div>
+
+            <div className="col-lg-7">
+              <div className="mern-card p-4 h-100">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="h6 fw-bold text-dark mb-0">Active Cloud Infrastructure Tasks</h5>
+                  <span className="badge bg-primary-subtle text-primary border border-primary">{tasks.length} Total</span>
+                </div>
+                <div className="table-responsive">
+                  <table className="table table-sm small align-middle mb-0">
+                    <thead className="table-light">
+                      <tr>
+                        <th>Task Name</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th className="text-center">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tasks.map(t => (
+                        <tr key={t.id}>
+                          <td style={{ textDecoration: t.status === "Completed" ? "line-through" : "none" }}>{t.title}</td>
+                          <td>
+                            <span className={`badge ${t.priority === "High" ? "bg-danger" : t.priority === "Medium" ? "bg-warning text-dark" : "bg-info text-dark"}`}>
+                              {t.priority}
+                            </span>
+                          </td>
+                          <td>
+                            <span
+                              className={`badge ${t.status === "Completed" ? "bg-success" : "bg-secondary"} cursor-pointer`}
+                              style={{ cursor: "pointer" }}
+                              onClick={() => toggleStatus(t.id)}
+                            >
+                              {t.status}
+                            </span>
+                          </td>
+                          <td className="text-center">
+                            <button className="btn btn-outline-danger btn-sm py-0 px-2" onClick={() => deleteTask(t.id)}>&times;</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer className="text-center text-secondary small">
+            <p>&copy; 2026 Sajal Mishra &bull; B.Tech CSE (Data Science) &bull; JSS University, Noida</p>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
